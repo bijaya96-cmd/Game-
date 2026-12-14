@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE ULTIMATE GOD - Cricket Battle</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d1b;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{padding:25px 10px}
+h1{font-size:clamp(32px,7vw,60px);color:#ffd166}
+.teams{display:flex;justify-content:center;gap:12px;padding:10px}
+.team{flex:1;max-width:250px;padding:18px;border-radius:15px;font-size:23px;font-weight:bold}
+.a{background:#075b9b}.b{background:#a52340}
+.panel{background:#151e35;margin:15px auto;padding:18px;
+ max-width:800px;border-radius:18px}
+.score{display:flex;justify-content:space-around;font-size:23px}
+.score strong{display:block;font-size:35px}
+.pitch{
+ height:220px;background:linear-gradient(#246a49,#17402e);
+ border-radius:18px;position:relative;display:flex;
+ justify-content:space-around;align-items:center;
+ overflow:hidden;
+}
+.player{font-weight:bold;z-index:2}
+.avatar{font-size:48px;animation:bob 1.5s infinite}
+@keyframes bob{50%{transform:translateY(-9px)}}
+.ball{font-size:25px;position:absolute;left:48%;
+ animation:fly .6s ease-out;display:none}
+@keyframes fly{to{transform:translate(130px,-100px) scale(.5)}}
+button{
+ padding:14px 9px;border:0;border-radius:11px;
+ background:#293958;color:white;font-weight:bold;
+ cursor:pointer;font-size:15px;
+}
+button:active{transform:scale(.95)}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.four,.six{background:#d99c26;color:#111}
+.wicket{background:#d43b59}
+.start{background:#ffd166;color:#111;padding:16px 28px;font-size:18px}
+.status{color:#ffd166;font-weight:bold;min-height:25px;margin:15px}
+.rosters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.roster{background:#202b45;padding:12px;border-radius:12px}
+.roster p{line-height:1.8}
+.hidden{display:none}
+@media(max-width:550px){
+ .teams{gap:7px}.team{font-size:17px;padding:14px 5px}
+ .controls{grid-template-columns:repeat(2,1fr)}
+ .rosters{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>👑 THE ULTIMATE GOD 👑</h1>
+ <p>THE BIGGEST NEET ASPIRANTS CRICKET BATTLE</p>
+</header>
+
+<div class="teams">
+ <div class="team a">🔵 AAKASH XI</div>
+ <div class="team b">🔴 ALLEN XI</div>
+</div>
+
+<section class="panel" id="setup">
+ <h2>🏏 THE FINAL BATTLE</h2>
+ <p>2 Overs per innings · 10 Wickets · Real Cricket Rules</p>
+ <p>Umpire: ⚖️ PW</p>
+ <button class="start" onclick="startGame()">START MATCH 🔥</button>
+</section>
+
+<section class="panel hidden" id="game">
+ <div class="score">
+  <div>🔵 AAKASH<strong id="scoreA">0/0</strong>
+  <small id="overA">0.0 overs</small></div>
+  <div>🔴 ALLEN<strong id="scoreB">0/0</strong>
+  <small id="overB">0.0 overs</small></div>
+ </div>
+
+ <h3 id="innings">FIRST INNINGS</h3>
+
+ <div class="pitch">
+  <div class="player">
+   <div class="avatar" id="batterIcon">🏏</div>
+   <div id="batter">Batter</div>
+  </div>
+  <div class="player">
+   <div class="avatar">🎯</div>
+   <div id="bowler">Bowler</div>
+  </div>
+  <div class="ball" id="ball">🔴</div>
+  <div style="position:absolute;bottom:8px;background:#111;padding:6px 12px;border-radius:20px">
+   ⚖️ PW UMPIRE
+  </div>
+ </div>
+
+ <div class="status" id="status">Choose your shot!</div>
+
+ <div class="controls" id="controls">
+  <button onclick="play(0)">DOT BALL</button>
+  <button onclick="play(1)">1 RUN</button>
+  <button onclick="play(2)">2 RUNS</button>
+  <button onclick="play(3)">3 RUNS</button>
+  <button class="four" onclick="play(4)">FOUR 🔥</button>
+  <button class="six" onclick="play(6)">SIX 🚀</button>
+  <button class="wicket" onclick="play('W')">WICKET ❌</button>
+  <button onclick="play('WD')">WIDE</button>
+ </div>
+ <p><button onclick="autoPlay()">AUTO PLAY 🤖</button>
+ <button onclick="startGame()">RESTART</button></p>
+</section>
+
+<section class="panel hidden" id="result">
+ <h1>👑</h1>
+ <h2 id="winner"></h2>
+ <h3 id="finalScore"></h3>
+ <h2>THE ULTIMATE GOD!</h2>
+ <button class="start" onclick="startGame()">REMATCH 🔥</button>
+</section>
+
+<section class="panel">
+ <h2>🏆 OFFICIAL SQUADS</h2>
+ <div class="rosters">
+  <div class="roster">
+   <h2 style="color:#57caff">🔵 AAKASH XI</h2>
+   <p id="rosterA"></p>
+  </div>
+  <div class="roster">
+   <h2 style="color:#ff718b">🔴 ALLEN XI</h2>
+   <p id="rosterB"></p>
+  </div>
+ </div>
+</section>
+
+<script>
+const teams={
+ A:{
+  name:"AAKASH",
+  players:[
+   "Kirit","Prakash","Brave","Aritra","Kashpiyan",
+   "Nibir","Kaavish","Zuhaib","Dhritismith",
+   "Jyotirmoy","Rohan"
+  ]
+ },
+ B:{
+  name:"ALLEN",
+  players:[
+   "Ayush","Sourish","Vihaan","Reyansh","Ishaan",
+   "Aarav","Rudra","Kabir","Dev","Arjun","Aditya"
+  ]
+ }
+};
+
+document.getElementById("rosterA").innerHTML=
+ teams.A.players.join("<br>");
+document.getElementById("rosterB").innerHTML=
+ teams.B.players.join("<br>");
+
+let bat="A",innings=1,balls=0,batter=0;
+let scores={A:0,B:0},wickets={A:0,B:0};
+let target=0,finished=false;
+
+function startGame(){
+ bat="A";innings=1;balls=0;batter=0;
+ scores={A:0,B:0};wickets={A:0,B:0};
+ target=0;finished=false;
+ document.getElementById("setup").classList.add("hidden");
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ document.getElementById("controls").classList.remove("hidden");
+ document.getElementById("status").textContent="Aakash batting first!";
+ update();
+}
+
+function over(){return Math.floor(balls/6)+"."+balls%6}
+
+function update(){
+ document.getElementById("scoreA").textContent=
+ scores.A+"/"+wickets.A;
+ document.getElementById("scoreB").textContent=
+ scores.B+"/"+wickets.B;
+ document.getElementById("overA").textContent=
+ (bat==="A"?over():document.getElementById("overA").dataset.end||"0.0")+" overs";
+ document.getElementById("overB").textContent=
+ (bat==="B"?over():document.getElementById("overB").dataset.end||"0.0")+" overs";
+ document.getElementById("innings").textContent=
+ innings===1?"FIRST INNINGS":"SECOND INNINGS";
+ const name=teams[bat].players[Math.min(batter,10)];
+ document.getElementById("batter").textContent=name;
+ document.getElementById("bowler").textContent=
+ teams[bat==="A"?"B":"A"].players[balls%11];
+
+ const icon=document.getElementById("batterIcon");
+ icon.textContent=name==="Kirit"?"😄":
+ name==="Sourish"?"🌸":
+ name==="Prakash"?"⭐":"🏏";
+}
+
+function play(result){
+ if(finished)return;
+
+ let legal=true;
+ let message="";
+ let team=bat;
+
+ const ball=document.getElementById("ball");
+ ball.style.display="block";
+ ball.style.animation="none";
+ void ball.offsetWidth;
+ ball.style.animation="fly .6s ease-out";
+
+ if(result==="WD"){
+  scores[team]++;
+  message="WIDE! One extra run.";
+  legal=false;
+ }else if(result==="W"){
+  wickets[team]++;
+  batter++;
+  message="WICKET! PW umpire raises the finger! ❌";
+ }else{
+  scores[team]+=result;
+  message=result===0?"Dot ball!":
+  result===4?"FOUR! BEAUTIFUL SHOT! 🔥":
+  result===6?"SIX! OUT OF THE STADIUM! 🚀":
+  result+" RUNS!";
+ }
+
+ document.getElementById("status").textContent=message;
+
+ if(legal)balls++;
+
+ if(wickets[team]===10||balls===12||
+ (innings===2&&scores[team]>=target)){
+  nextInnings();
+ }else{
+  update();
+ }
+}
+
+function nextInnings(){
+ document.getElementById("over"+bat).dataset.end=over();
+
+ if(innings===1){
+  target=scores.A+1;
+  innings=2;bat="B";balls=0;batter=0;
+  document.getElementById("status").textContent=
+  "INNINGS BREAK! Allen need "+target+" runs!";
+  update();
+ }else{
+  finished=true;
+  showWinner();
+ }
+}
+
+function showWinner(){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+
+ let a=scores.A,b=scores.B;
+ document.getElementById("winner").textContent=
+ a===b?"MATCH TIED!":"🏆 "+(a>b?"AAKASH":"ALLEN")+" WINS!";
+ document.getElementById("finalScore").textContent=
+ "Aakash "+a+"/"+wickets.A+
+ " | Allen "+b+"/"+wickets.B;
+}
+
+function autoPlay(){
+ if(finished)return;
+ const choices=[0,0,1,1,2,3,4,6,"W","WD"];
+ play(choices[Math.floor(Math.random()*choices.length)]);
+}
+</script>
+</body>
+</html>
